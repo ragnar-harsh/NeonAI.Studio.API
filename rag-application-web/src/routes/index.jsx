@@ -11,12 +11,13 @@ import UsersPage from '../pages/UsersPage/UsersPage';
 import ProjectsPage from '../pages/ProjectPage/ProjectPage';
 import NotFoundPage from '../pages/NotFoundPage/NotFoundPage';
 import { LandingPage } from '../pages/LandingPage';
-import { LoginPage } from '../pages/LoginPage';
-import { SignupPage } from '../pages/SignupPage';
+import { LoginPage } from '../pages/Auth/LoginPage';
+import { SignupPage } from '../pages/Auth/SignupPage';
 import { DashboardPage } from '../pages/DashboardPage';
 import { NeonButtonGroup } from '../pages/ButtonGroup';
 import ChatLayout from '../pages/ChatPage/ChatLayout';
 import { ProjectAgents } from '../pages/AgentPage/ProjectAgents';
+import { ProtectedRoute } from '../components/Guards/ProtectedRoute';
 
 export const AppRoutes = () => {
     return (
@@ -75,7 +76,7 @@ export const AppRoutes = () => {
             />
 
             {/* ================= APP SHELL (Sidebar + Navbar) — ONLY /dashboard/* ================= */}
-            <Route path="/dashboard" element={<AppLayout />}>
+            <Route path="/dashboard" element={<ProtectedRoute ><AppLayout /></ProtectedRoute>}>
                 <Route index element={<Navigate to="overview" replace />} />
 
                 <Route path="Project/:projectId/Agents" element={<ProjectAgents />} />

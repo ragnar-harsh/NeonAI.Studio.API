@@ -4,6 +4,7 @@ import agentReducer from './AgentSlice';
 import userReducer from './UserSlice';
 import navReducer from './NavSlice';
 import themeReducer from './ThemeSlice';
+import authReducer from './AuthSlice';
 
 export const store = configureStore({
   reducer: {
@@ -12,6 +13,7 @@ export const store = configureStore({
     user: userReducer,
     nav: navReducer,
     theme: themeReducer,
+    auth: authReducer,
 
   },
 });

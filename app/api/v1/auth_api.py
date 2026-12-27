@@ -4,8 +4,14 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
+
+from app.services.user_service import UserService
+
 from app.core.database import get_db
 from app.models.sql_models import User, RefreshToken
+from app.models.pydantic_models import UserResponse, RegisterRequest
+# from schemas import RegisterRequest, UserResponse
+
 from app.utils.security import (
     hash_password, verify_password,
     create_access_token, generate_refresh_token,
@@ -15,16 +21,33 @@ from app.utils.security import (
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/register")
-def register(email: str, password: str, db: Session = Depends(get_db)):
-    existing = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
-    if existing:
-        raise HTTPException(status_code=400, detail="Email already registered")
-    user = User(email=email, hashed_password=hash_password(password))
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    return {"id": user.id, "email": user.email}
+def get_user_service(db: Session = Depends(get_db)) -> UserService:
+    return UserService(db)
+
+
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def register(
+    payload: RegisterRequest,
+    service: UserService = Depends(get_user_service),
+):
+    user = service.create_user(payload)
+    return user
+
+
+# @router.post("/register")
+# def register(email: str, password: str, db: Session = Depends(get_db)):
+#     existing = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+#     if existing:
+#         raise HTTPException(status_code=400, detail="Email already registered")
+#     user = User(email=email, hashed_password=hash_password(password))
+#     db.add(user)
+#     db.commit()
+#     db.refresh(user)
+#     return {"id": user.id, "email": user.email}
 
 
 @router.post("/login")

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, UUID4
+from pydantic import BaseModel, Field, UUID4, EmailStr
 from datetime import datetime
 from typing import Optional, List, Dict, Any
 from uuid import UUID
@@ -348,6 +348,22 @@ class QueryResponse(BaseModel):
     answer: Optional[str] = None
     sources: List[RetrievedChunk]
     # raw_retrieval: Any = None
+
+
+class RegisterRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=100)
+    username: str = Field(..., min_length=3, max_length=50, pattern=r"^[a-zA-Z0-9_]+$")
+    email: EmailStr
+    password: str = Field(..., min_length=8, max_length=72)
+
+
+class UserResponse(BaseModel):
+    id: int
+    name: str
+    username: str
+    email: EmailStr
+
+    model_config = {"from_attributes": True}
 
 
 

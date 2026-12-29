@@ -86,6 +86,7 @@ class UserService(BaseService[User, UserCreate, UserUpdate]):
             name=payload.name,
             username=payload.username,
             email=payload.email,
+            role=payload.role,
             hashed_password=hash_password(payload.password),
         )
         db.add(user)

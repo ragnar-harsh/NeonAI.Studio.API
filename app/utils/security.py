@@ -6,6 +6,9 @@ from typing import Optional
 
 from jose import JWTError, jwt
 from passlib.context import CryptContext
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Key read from environment variables
 SECRET_KEY = os.environ["SECRET_KEY"]  # e.g.: openssl rand -hex 32

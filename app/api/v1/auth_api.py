@@ -11,6 +11,7 @@ from app.core.database import get_db
 from app.models.sql_models import User, RefreshToken
 from app.models.pydantic_models import UserResponse, RegisterRequest
 # from schemas import RegisterRequest, UserResponse
+from app.utils.dependencies import get_current_active_user
 
 from app.utils.security import (
     hash_password, verify_password,
@@ -21,20 +22,32 @@ from app.utils.security import (
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-def get_user_service(db: Session = Depends(get_db)) -> UserService:
-    return UserService(db)
+# def get_user_service(db: Session = Depends(get_db)) -> UserService:
+#     return UserService(db)
 
 
-@router.post(
-    "/register",
+# @router.post(
+#     "/register",
+#     response_model=UserResponse,
+#     status_code=status.HTTP_201_CREATED,
+# )
+# def register(
+#     payload: RegisterRequest,
+#     service: UserService = Depends(get_user_service),
+# ):
+#     user = service.create_user(payload)
+#     return user
+
+# app/api/v1/auth_api.py
+def get_user_service() -> UserService:
+    return UserService()
+
+@router.post("/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
 )
-def register(
-    payload: RegisterRequest,
-    service: UserService = Depends(get_user_service),
-):
-    user = service.create_user(payload)
+def register(payload: RegisterRequest, db: Session = Depends(get_db), service: UserService = Depends(get_user_service)):
+    user = service.create_user(payload, db)   # ← db passed per-call
     return user
 
 
@@ -62,7 +75,7 @@ def login(
             detail="Incorrect email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    if not user.is_active:
+    if not user.isActive:
         raise HTTPException(status_code=400, detail="Inactive user")
 
     access_token = create_access_token(user.id)
@@ -125,3 +138,8 @@ def logout(refresh_token: str, db: Session = Depends(get_db)):
         record.revoked = True
         db.commit()
     return {"detail": "Logged out"}
+
+
+@router.get("/me", response_model=UserResponse)
+def read_me(current_user: User = Depends(get_current_active_user)):
+    return current_user

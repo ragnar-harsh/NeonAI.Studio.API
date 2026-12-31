@@ -27,4 +27,6 @@ python-dotenv
 alembic
 python-multipart
 pydantic-settings
+ddgs
+langgraph-checkpoint-sqlite
 

@@ -1,0 +1,57 @@
+cd deep-research-agent
+
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+
+pip install -e ".[dev]"
+
+cp .env.example .env
+# Edit .env and set GROQ_API_KEY
+
+python -m app.cli "Research how to build a production-grade RAG system using Qdrant and LangGraph"
+
+
+
+
+
+
+
+
+
+
+
+
+
+output.json
+
+{
+  "research_id": "res_...",
+  "status": "completed",
+  "quality_score": 88,
+  "report": {
+    "title": "...",
+    "executive_summary": "...",
+    "sections": [],
+    "sources": []
+  },
+  "errors": []
+}
+
+
+
+errors.json
+
+{
+  "errors": [
+    {
+      "node": "web_research",
+      "tool": "web_search",
+      "error": "web_search: HTTPError: 429 Too Many Requests",
+      "timestamp": "2026-...",
+      "recoverable": true
+    }
+  ]
+}
+
+
+
